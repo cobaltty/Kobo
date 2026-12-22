@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Kobo
+Comment=Control gemini-task-mcp and Tailscale Funnel
+Exec=kobo
+Icon=com.cobaltty.Kobo
+Terminal=false
+Type=Application
+Categories=Utility;Development;
+Keywords=GTK;
+StartupNotify=true
+DBusActivatable=true

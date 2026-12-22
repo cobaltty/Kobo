@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- Star Silhouette -->
+  <path fill="#241f31" d="M8 1 L9.9 5.3 L14.6 5.8 L11.1 9 L12 13.6 L8 11.3 L4 13.6 L4.9 9 L1.4 5.8 L6.1 5.3 Z"/>
+  <!-- Small Waterdrop Cutout/Accent -->
+  <path fill="#241f31" opacity="0.9" d="M13.2 9.8 C13.2 9.8 11.5 12.1 11.5 13.2 C11.5 14.2 12.3 15 13.2 15 C14.1 15 14.9 14.2 14.9 13.2 C14.9 12.1 13.2 9.8 13.2 9.8 Z"/>
+</svg>

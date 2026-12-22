@@ -1,0 +1,6 @@
+# List of source files containing translatable strings.
+# Please keep this file sorted alphabetically.
+data/com.cobaltty.Kobo.desktop.in
+data/com.cobaltty.Kobo.metainfo.xml.in
+data/com.cobaltty.Kobo.gschema.xml
+src/kobo.py

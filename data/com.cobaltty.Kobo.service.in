@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=com.cobaltty.Kobo
+Exec=@bindir@/kobo --gapplication-service

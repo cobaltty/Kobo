@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+
+  <menu id="app_menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">Preferences</attribute>
+        <attribute name="action">app.preferences</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Welcome Screen</attribute>
+        <attribute name="action">win.show-welcome</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">Keyboard Shortcuts</attribute>
+        <attribute name="action">win.show-help-overlay</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">About Kobo</attribute>
+        <attribute name="action">app.about</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Quit Kobo</attribute>
+        <attribute name="action">app.quit</attribute>
+      </item>
+    </section>
+  </menu>
+
+  <template class="KoboWindow" parent="AdwApplicationWindow">
+    <property name="title">Kobo</property>
+    <property name="default-width">520</property>
+    <property name="resizable">false</property>
+
+    <property name="content">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <child type="end">
+              <object class="GtkMenuButton">
+                <property name="icon-name">open-menu-symbolic</property>
+                <property name="menu-model">app_menu</property>
+                <property name="tooltip-text">Main Menu</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <property name="content">
+          <object class="AdwToastOverlay" id="toast_overlay">
+            <property name="child">
+              <object class="AdwClamp">
+                <property name="maximum-size">600</property>
+                <property name="tightening-threshold">400</property>
+                <property name="child">
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">18</property>
+                    <property name="valign">start</property>
+                    <property name="margin-top">18</property>
+                    <property name="margin-bottom">18</property>
+                    <property name="margin-start">18</property>
+                    <property name="margin-end">18</property>
+
+                    <child>
+                      <object class="AdwBanner" id="tailscale_banner">
+                        <property name="revealed">false</property>
+                        <property name="button-label">Dismiss</property>
+                      </object>
+                    </child>
+
+                    <child>
+                      <object class="AdwPreferencesGroup">
+                        <property name="title">MCP Server</property>
+                        <property name="description">Manage Kobo MCP server and Tailscale Funnel</property>
+
+                        <child>
+                          <object class="AdwActionRow" id="status_row">
+                            <property name="title">Status</property>
+                            <property name="subtitle">Stopped</property>
+                            <child type="prefix">
+                              <object class="GtkImage">
+                                <property name="icon-name">network-server-symbolic</property>
+                              </object>
+                            </child>
+                            <child type="suffix">
+                              <object class="GtkButton" id="toggle_btn">
+                                <property name="valign">center</property>
+                                <style>
+                                  <class name="suggested-action"/>
+                                </style>
+                                <property name="child">
+                                  <object class="GtkBox">
+                                    <property name="orientation">horizontal</property>
+                                    <property name="spacing">6</property>
+                                    <child>
+                                      <object class="GtkSpinner" id="start_spinner">
+                                        <property name="visible">false</property>
+                                        <property name="spinning">true</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel" id="toggle_label">
+                                        <property name="label">Start</property>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+
+                        <child>
+                          <object class="AdwComboRow" id="transport_row">
+                            <property name="title">Transport</property>
+                            <child type="prefix">
+                              <object class="GtkImage">
+                                <property name="icon-name">network-wired-symbolic</property>
+                              </object>
+                            </child>
+                            <property name="model">
+                              <object class="GtkStringList">
+                                <items>
+                                  <item>Streamable HTTP</item>
+                                  <item>SSE</item>
+                                </items>
+                              </object>
+                            </property>
+                          </object>
+                        </child>
+
+                        <child>
+                          <object class="AdwEntryRow" id="port_row">
+                            <property name="title">Port</property>
+                            <property name="text">8000</property>
+                            <property name="input-purpose">digits</property>
+                            <property name="show-apply-button">true</property>
+                          </object>
+                        </child>
+
+                        <child>
+                          <object class="AdwExpanderRow" id="oauth_row">
+                            <property name="title">OAuth 2.1</property>
+                            <property name="subtitle">Require OAuth login on the public endpoint</property>
+                            <property name="show-enable-switch">true</property>
+                            <property name="enable-expansion">true</property>
+                            <property name="expanded">false</property>
+                            <child type="prefix">
+                              <object class="GtkImage">
+                                <property name="icon-name">dialog-password-symbolic</property>
+                              </object>
+                            </child>
+
+                            <child>
+                              <object class="AdwActionRow" id="client_id_row">
+                                <property name="title">OAuth Client ID</property>
+                                <property name="use-markup">false</property>
+                                <child type="suffix">
+                                  <object class="GtkButton" id="copy_client_id_btn">
+                                    <property name="icon-name">edit-copy-symbolic</property>
+                                    <property name="tooltip-text">Copy Client ID</property>
+                                    <property name="valign">center</property>
+                                    <style>
+                                      <class name="flat"/>
+                                    </style>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+
+                            <child>
+                              <object class="AdwActionRow" id="client_secret_row">
+                                <property name="title">OAuth Client Secret</property>
+                                <property name="use-markup">false</property>
+                                <child type="suffix">
+                                  <object class="GtkToggleButton" id="reveal_secret_btn">
+                                    <property name="icon-name">view-reveal-symbolic</property>
+                                    <property name="tooltip-text">Show Client Secret</property>
+                                    <property name="valign">center</property>
+                                    <style>
+                                      <class name="flat"/>
+                                    </style>
+                                  </object>
+                                </child>
+                                <child type="suffix">
+                                  <object class="GtkButton" id="regen_secret_btn">
+                                    <property name="icon-name">view-refresh-symbolic</property>
+                                    <property name="tooltip-text">Regenerate Client Secret</property>
+                                    <property name="valign">center</property>
+                                    <style>
+                                      <class name="flat"/>
+                                    </style>
+                                  </object>
+                                </child>
+                                <child type="suffix">
+                                  <object class="GtkButton" id="copy_secret_btn">
+                                    <property name="icon-name">edit-copy-symbolic</property>
+                                    <property name="tooltip-text">Copy Client Secret</property>
+                                    <property name="valign">center</property>
+                                    <style>
+                                      <class name="flat"/>
+                                    </style>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+
+                            <child>
+                              <object class="AdwActionRow" id="passcode_row">
+                                <property name="title">OAuth Passcode</property>
+                                <property name="use-markup">false</property>
+                                <child type="suffix">
+                                  <object class="GtkToggleButton" id="reveal_passcode_btn">
+                                    <property name="icon-name">view-reveal-symbolic</property>
+                                    <property name="tooltip-text">Show Passcode</property>
+                                    <property name="valign">center</property>
+                                    <style>
+                                      <class name="flat"/>
+                                    </style>
+                                  </object>
+                                </child>
+                                <child type="suffix">
+                                  <object class="GtkButton" id="regenerate_btn">
+                                    <property name="icon-name">view-refresh-symbolic</property>
+                                    <property name="tooltip-text">Regenerate Passcode</property>
+                                    <property name="valign">center</property>
+                                    <style>
+                                      <class name="flat"/>
+                                    </style>
+                                  </object>
+                                </child>
+                                <child type="suffix">
+                                  <object class="GtkButton" id="copy_passcode_btn">
+                                    <property name="icon-name">edit-copy-symbolic</property>
+                                    <property name="tooltip-text">Copy Passcode</property>
+                                    <property name="valign">center</property>
+                                    <style>
+                                      <class name="flat"/>
+                                    </style>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+
+                            <child>
+                              <object class="AdwActionRow" id="sessions_row">
+                                <property name="title">OAuth Sessions</property>
+                                <property name="subtitle">Invalidate all saved tokens and clients</property>
+                                <child type="suffix">
+                                  <object class="GtkButton" id="revoke_tokens_btn">
+                                    <property name="label">Revoke All</property>
+                                    <property name="valign">center</property>
+                                    <style>
+                                      <class name="destructive-action"/>
+                                    </style>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+
+                        <child>
+                          <object class="AdwActionRow" id="url_row">
+                            <property name="title">Endpoint URL</property>
+                            <property name="subtitle">Not running</property>
+                            <property name="use-markup">false</property>
+                            <child type="suffix">
+                              <object class="GtkButton" id="copy_btn">
+                                <property name="icon-name">edit-copy-symbolic</property>
+                                <property name="tooltip-text">Copy URL</property>
+                                <property name="valign">center</property>
+                                <property name="sensitive">false</property>
+                                <style>
+                                  <class name="flat"/>
+                                </style>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+
+                    <child>
+                      <object class="AdwPreferencesGroup">
+                        <property name="title">Capabilities</property>
+                        <property name="description">Control which MCP tool groups are allowed</property>
+
+                        <child>
+                          <object class="AdwExpanderRow" id="capabilities_row">
+                            <property name="title">Tool Permissions</property>
+                            <property name="subtitle">Changes apply immediately without restarting</property>
+                            <property name="show-enable-switch">true</property>
+                            <property name="enable-expansion">true</property>
+                            <property name="expanded">false</property>
+                            <child type="prefix">
+                              <object class="GtkImage">
+                                <property name="icon-name">preferences-system-privacy-symbolic</property>
+                              </object>
+                            </child>
+
+                            <child>
+                              <object class="AdwSwitchRow" id="cap_shell_row">
+                                <property name="title">Shell &amp; Commands</property>
+                                <property name="subtitle">run_shell, run_root_command, background jobs</property>
+                                <property name="use-markup">false</property>
+                                <property name="active">true</property>
+                              </object>
+                            </child>
+
+                            <child>
+                              <object class="AdwSwitchRow" id="cap_files_row">
+                                <property name="title">Files &amp; Git</property>
+                                <property name="subtitle">read, write, edit, move, copy, delete, git</property>
+                                <property name="use-markup">false</property>
+                                <property name="active">true</property>
+                              </object>
+                            </child>
+
+                            <child>
+                              <object class="AdwSwitchRow" id="cap_screen_row">
+                                <property name="title">Screen &amp; OCR</property>
+                                <property name="subtitle">take_screenshot, view_screen, ocr_screenshot</property>
+                                <property name="use-markup">false</property>
+                                <property name="active">true</property>
+                              </object>
+                            </child>
+
+                            <child>
+                              <object class="AdwSwitchRow" id="cap_system_row">
+                                <property name="title">System &amp; Power</property>
+                                <property name="subtitle">info, processes, apps, power, wifi, systemd, logs</property>
+                                <property name="use-markup">false</property>
+                                <property name="active">true</property>
+                              </object>
+                            </child>
+
+                            <child>
+                              <object class="AdwSwitchRow" id="cap_media_row">
+                                <property name="title">Audio, Media &amp; Display</property>
+                                <property name="subtitle">media, volume, brightness, audio devices, mic</property>
+                                <property name="use-markup">false</property>
+                                <property name="active">true</property>
+                              </object>
+                            </child>
+
+                            <child>
+                              <object class="AdwSwitchRow" id="cap_input_row">
+                                <property name="title">Clipboard &amp; Input</property>
+                                <property name="subtitle">notifications, reminders, clipboard, open, typing</property>
+                                <property name="use-markup">false</property>
+                                <property name="active">true</property>
+                              </object>
+                            </child>
+
+                            <child>
+                              <object class="AdwSwitchRow" id="cap_memory_row">
+                                <property name="title">Tasks &amp; Memory</property>
+                                <property name="subtitle">tasks and saved memory tools</property>
+                                <property name="use-markup">false</property>
+                                <property name="active">true</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+
+                    <child>
+                      <object class="GtkBox">
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">6</property>
+
+                        <child>
+                          <object class="GtkBox">
+                            <property name="orientation">horizontal</property>
+                            <property name="spacing">6</property>
+
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="label">Logs</property>
+                                <property name="xalign">0</property>
+                                <property name="hexpand">true</property>
+                                <style>
+                                  <class name="heading"/>
+                                </style>
+                              </object>
+                            </child>
+
+                            <child>
+                              <object class="GtkButton" id="copy_logs_btn">
+                                <property name="icon-name">edit-copy-symbolic</property>
+                                <property name="tooltip-text">Copy logs</property>
+                                <style>
+                                  <class name="flat"/>
+                                </style>
+                              </object>
+                            </child>
+
+                            <child>
+                              <object class="GtkButton" id="clear_logs_btn">
+                                <property name="icon-name">edit-clear-all-symbolic</property>
+                                <property name="tooltip-text">Clear logs</property>
+                                <style>
+                                  <class name="flat"/>
+                                </style>
+                              </object>
+                            </child>
+
+                            <child>
+                              <object class="GtkToggleButton" id="logs_toggle_btn">
+                                <property name="icon-name">pan-down-symbolic</property>
+                                <property name="active">true</property>
+                                <property name="tooltip-text">Hide logs</property>
+                                <style>
+                                  <class name="flat"/>
+                                </style>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+
+                        <child>
+                          <object class="GtkRevealer" id="log_revealer">
+                            <property name="transition-type">slide-down</property>
+                            <property name="transition-duration">250</property>
+                            <property name="reveal-child">true</property>
+                            <property name="child">
+                              <object class="GtkScrolledWindow">
+                                <property name="min-content-height">220</property>
+                                <property name="max-content-height">320</property>
+                                <style>
+                                  <class name="card"/>
+                                </style>
+                                <property name="child">
+                                  <object class="GtkTextView" id="log_view">
+                                    <property name="editable">false</property>
+                                    <property name="cursor-visible">false</property>
+                                    <property name="monospace">true</property>
+                                    <property name="wrap-mode">word-char</property>
+                                    <property name="pixels-above-lines">2</property>
+                                    <property name="pixels-below-lines">2</property>
+                                    <property name="top-margin">12</property>
+                                    <property name="bottom-margin">12</property>
+                                    <property name="left-margin">12</property>
+                                    <property name="right-margin">12</property>
+                                  </object>
+                                </property>
+                              </object>
+                            </property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>

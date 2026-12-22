@@ -1,0 +1,21 @@
+#!@PYTHON@
+
+import os
+import sys
+import signal
+import locale
+import gettext
+
+VERSION = '@VERSION@'
+pkgdatadir = '@pkgdatadir@'
+localedir = '@localedir@'
+
+sys.path.insert(1, pkgdatadir)
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+locale.bindtextdomain('kobo', localedir)
+locale.textdomain('kobo')
+gettext.install('kobo', localedir)
+
+if __name__ == '__main__':
+    from kobo import kobo
+    sys.exit(kobo.main(VERSION))
