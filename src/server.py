@@ -351,6 +351,7 @@ if _STARTUP_ARGS.oauth and _STARTUP_ARGS.transport != "stdio":
             validate_token_resource=False,
             client_registration_options=ClientRegistrationOptions(
                 enabled=True,
+                valid_scopes=["mcp", "openid", "profile", "email", "read", "write"],
                 default_scopes=["mcp"],
             ),
             revocation_options=RevocationOptions(enabled=True),
